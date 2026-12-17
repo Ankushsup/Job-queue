@@ -1,0 +1,15 @@
+# Compiled binaries
+/server
+/jobqueue
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binary & coverage
+*.test
+*.out
+
+# macOS / Editor
+.DS_Store

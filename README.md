@@ -57,7 +57,7 @@ projects/jobqueue/
 
 ```sh
 # Start the server
-go run ./projects/jobqueue/cmd/server
+go run ./cmd/server
 
 # Health check
 curl http://localhost:8080/healthz
