@@ -36,22 +36,18 @@ func (s *MemoryStore) Create(req CreateRequest) Job {
 	//  - Lock `s.mu.Lock()`, `defer s.mu.Unlock()`, save `s.jobs[id] = j`, and return `j`.
 	//
 	// Reference:
-	//	id := fmt.Sprintf("job-%d", s.nextID.Add(1))
-	//	j := Job{
-	//		ID:        id,
-	//		Type:      req.Type,
-	//		Payload:   req.Payload,
-	//		Status:    StatusPending,
-	//		CreatedAt: time.Now().UTC(),
-	//	}
-	//	s.mu.Lock()
-	//	defer s.mu.Unlock()
-	//	s.jobs[id] = j
-	//	return j
-
-	_ = fmt.Sprintf
-	_ = time.Now
-	return Job{}
+	id := fmt.Sprintf("job-%d", s.nextID.Add(1))
+	j := Job{
+		ID:        id,
+		Type:      req.Type,
+		Payload:   req.Payload,
+		Status:    StatusPending,
+		CreatedAt: time.Now().UTC(),
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.jobs[id] = j
+	return j
 }
 
 // GetByID returns a Job by ID under a shared read lock (RLock), or ErrNotFound if missing.
@@ -63,15 +59,14 @@ func (s *MemoryStore) GetByID(id string) (Job, error) {
 	//  - Otherwise return `j, nil`
 	//
 	// Reference:
-	//	s.mu.RLock()
-	//	defer s.mu.RUnlock()
-	//	j, ok := s.jobs[id]
-	//	if !ok {
-	//		return Job{}, ErrNotFound
-	//	}
-	//	return j, nil
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	j, ok := s.jobs[id]
+	if !ok {
+		return Job{}, ErrNotFound
+	}
+	return j, nil
 
-	return Job{}, ErrNotFound
 }
 
 // UpdateStatus updates an existing job's status under an exclusive write lock (Lock).
@@ -83,15 +78,14 @@ func (s *MemoryStore) UpdateStatus(id string, status Status) error {
 	//  - Return `nil`
 	//
 	// Reference:
-	//	s.mu.Lock()
-	//	defer s.mu.Unlock()
-	//	j, ok := s.jobs[id]
-	//	if !ok {
-	//		return ErrNotFound
-	//	}
-	//	j.Status = status
-	//	s.jobs[id] = j
-	//	return nil
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	j, ok := s.jobs[id]
+	if !ok {
+		return ErrNotFound
+	}
+	j.Status = status
+	s.jobs[id] = j
 
 	return nil
 }
